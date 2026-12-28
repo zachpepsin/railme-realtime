@@ -1,0 +1,222 @@
+# Hourly: find PATCO special-schedule PDFs on ridepatco.org and publish them as one GTFS-RT file,
+#   https://zachpepsin.com/railme-realtime/patco/realtime.pb
+# (alerts + removed/added trains, FULL_DATASET). RailMe lists that URL under the PATCO entry's
+# realtimeFeeds in feedData.json. See README.md for how it works and what to do when an issue opens.
+#
+# The static GTFS is read from the RailMe data repo (zachpepsin/RailMe: prod/feedData.json and
+# prod/patco/<folder>/). This workflow never writes to that repo, and never commits to this one.
+#
+# Actions are pinned by full commit SHA (looked up 2026-12-27, see docs/action_versions.txt).
+name: PATCO special schedules (GTFS-RT)
+
+on:
+  schedule:
+    - cron: '17 * * * *'            # hourly, away from the top of the hour (scheduled runs can be late at :00)
+  workflow_dispatch:
+
+permissions: {}                      # nothing by default; each job asks for what it needs
+
+concurrency:
+  group: patco-rt
+  cancel-in-progress: false          # never cancel a run that is about to deploy; the next one waits
+
+jobs:
+  # build: fetch, parse, build, combine and check the feed. It handles untrusted files (the schedules page
+  # and the PDFs), so it has no secrets and can't write anything. patco_hourly.py runs the PDF parser in a
+  # child process with CPU, file size and time limits.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      exit_code: ${{ steps.run.outputs.exit_code }}
+      publish: ${{ steps.run.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1  (this repo: the scripts)
+        with:
+          fetch-depth: 1
+          persist-credentials: false   # don't leave the token in .git/config for later steps
+          sparse-checkout: |
+            patco
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1  (the data repo, read only)
+        with:
+          repository: zachpepsin/RailMe   # public, so no secret is needed
+          path: data
+          fetch-depth: 1
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |           # also brings prod/feedData.json; skips the rest of the data repo
+            prod/patco
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: '3.13'       # keep the same as tests.yml
+
+      - name: Dependencies (exact versions; pdftotext from poppler-utils is one of the three PDF readers)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r patco/requirements.txt
+
+      - name: Restore pipeline state (what was found and published before, and the open issues)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+        with:
+          path: state
+          key: patco-rt-state-${{ github.run_id }}
+          restore-keys: patco-rt-state-   # newest earlier state; a miss (evicted after 7 days unused) = first run
+
+      - name: Download the live feed (its header.timestamp must never go backwards, even if the state was lost)
+        id: prev
+        run: |
+          # Only 200 (the live file) or 404 (never published) count as known. Anything else (5xx, timeout,
+          # DNS) means the live timestamp is unknown: the run still builds and opens issues, but doesn't
+          # deploy, and the job fails at the end so GitHub e-mails the owner.
+          mkdir -p prev
+          code=$(curl -sS --retry 3 --max-time 30 -o prev/realtime.pb -w '%{http_code}' \
+                 https://zachpepsin.com/railme-realtime/patco/realtime.pb) || code=000
+          case "$code" in
+            200) echo "known=true" >> "$GITHUB_OUTPUT" ;;
+            404) rm -f prev/realtime.pb; echo "known=true" >> "$GITHUB_OUTPUT" ;;
+            *)   rm -f prev/realtime.pb; echo "known=false" >> "$GITHUB_OUTPUT"
+                 echo "::warning::live feed not readable (HTTP $code): this run will not deploy" ;;
+          esac
+
+      - name: One hourly run
+        id: run
+        env:
+          PREV_KNOWN: ${{ steps.prev.outputs.known }}
+        run: |
+          folder=$(jq -r '.feeds[] | select(.name == "patco") | .prodCsvFolder' data/prod/feedData.json)
+          [ -d "data/prod/patco/$folder" ] || { echo "no static GTFS folder data/prod/patco/$folder"; exit 1; }
+          prev=(); [ -f prev/realtime.pb ] && prev=(--prev-feed prev/realtime.pb)
+          set +e
+          # --suppress-file: the owner's list of special PDF URLs not to publish (see README.md)
+          .venv/bin/python -I patco/patco_hourly.py --live \
+            --state-dir state --out-dir out --gtfs "data/prod/patco/$folder" --prod-csv-folder "$folder" "${prev[@]}" \
+            --suppress-file patco/suppress_urls.json
+          rc=$?
+          set -e
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          case $rc in
+            0|3) if [ "$PREV_KNOWN" != "true" ]; then
+                   echo "publish=false" >> "$GITHUB_OUTPUT"     # live timestamp unknown: don't deploy (see above)
+                 elif [ -f prev/realtime.pb ] && cmp -s prev/realtime.pb out/site/patco/realtime.pb; then
+                   echo "publish=false" >> "$GITHUB_OUTPUT"     # same bytes: nothing to deploy (a guard: the
+                                                                # heartbeat timestamp makes every 0/3 run differ)
+                 else
+                   echo "publish=true" >> "$GITHUB_OUTPUT"
+                 fi ;;
+            2)   echo "publish=false" >> "$GITHUB_OUTPUT" ;;   # nothing to publish: the live file stays as it is
+                 # (notifications.json still says why, and keeps open the issues of the steps that didn't run)
+            *)   echo "patco_hourly.py crashed (exit $rc)"; exit 1 ;;   # failed run: GitHub e-mails the owner
+          esac
+
+      - name: Set the file time to the feed's header.timestamp (Pages uses it for ETag / Last-Modified)
+        if: steps.run.outputs.publish == 'true'
+        run: |
+          ts=$(jq -r '.published.header_timestamp' out/run_summary.json)
+          touch -d "@$ts" out/site/patco/realtime.pb
+
+      - name: Save pipeline state
+        if: always() && steps.run.outputs.exit_code != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+        with:
+          path: state
+          key: patco-rt-state-${{ github.run_id }}
+
+      - name: Hand the notifications and run summary to the notify job (never published)
+        if: always() && steps.run.outputs.exit_code != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: patco-rt-notifications
+          path: |
+            out/notifications.json
+            out/run_summary.md
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Check the site holds only patco/realtime.pb (patco_hourly.py checks the same)
+        if: steps.run.outputs.publish == 'true'
+        run: |
+          # every Pages deploy replaces the whole site, so it must hold exactly these files
+          extra=$(cd out/site && find . -mindepth 1 ! -path ./patco ! -path ./patco/realtime.pb | LC_ALL=C sort)
+          if [ -n "$extra" ]; then echo "unexpected files in out/site, not deploying:"; echo "$extra"; exit 1; fi
+          [ -s out/site/patco/realtime.pb ] || { echo "out/site/patco/realtime.pb missing or empty"; exit 1; }
+
+      - name: Pages artifact = out/site
+        if: steps.run.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
+        with:
+          path: out/site
+          retention-days: 1
+
+      - name: Fail the run when the live feed could not be read (after the notifications were handed over)
+        if: always() && steps.prev.outputs.known != 'true'
+        run: |
+          echo "the live realtime.pb could not be read: nothing was deployed this hour"; exit 1
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}patco/realtime.pb
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1
+
+  # notify: the only job that can write (issues). No checkout, no Python, no PDFs: it only reads
+  # notifications.json. Issue text contains text from the page and PDFs (untrusted), so it only ever goes
+  # through files and jq, never through ${{ }} inside a script, so it can't inject shell or workflow syntax.
+  notify:
+    needs: build
+    if: always() && needs.build.outputs.exit_code != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: patco-rt-notifications
+          path: n
+      - name: Open, update or close one issue per key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # notifications.json has issues[] {key, title, body, status, first_seen} and resolved[] {key}.
+          # Keys have no spaces or '>' (patco_hourly.py percent-encodes them). issues[] also lists issues
+          # carried from earlier runs whose step didn't run this time: they stay open. Only keys whose step
+          # ran and no longer report anything are in resolved[].
+          # Each issue keeps its key in a hidden marker on the LAST line of the body this job writes, so the
+          # last match is the real one (patco_hourly.py also escapes '<!--' and '-->' in issue text, so page
+          # text can't fake a marker). awk takes the first open issue with that key.
+          gh label create patco-rt --color 5319e7 --force >/dev/null
+          gh issue list --label patco-rt --state open --limit 200 --json number,body \
+            | jq -r '.[] | [.number, ([(.body // "") | capture("<!-- patco-key: (?<k>.+?) -->"; "g") | .k] | last // "")] | @tsv' > open.tsv
+          jq -c '.issues[]' n/notifications.json | while read -r it; do
+            key=$(jq -r .key <<<"$it")
+            num=$(awk -F'\t' -v k="$key" '$2 == k {print $1; exit}' open.tsv)
+            { jq -r .body <<<"$it"; echo; echo "first seen $(jq -r .first_seen <<<"$it")"; \
+              echo "<!-- patco-key: $key -->"; } > body.md
+            if [ -z "$num" ]; then
+              gh issue create --label patco-rt --title "$(jq -r .title <<<"$it" | cut -c1-200)" --body-file body.md
+            else
+              gh issue edit "$num" --body-file body.md      # same key: update in place, no new issue or comment
+            fi
+          done
+          jq -r '.resolved[].key' n/notifications.json | while read -r key; do
+            num=$(awk -F'\t' -v k="$key" '$2 == k {print $1; exit}' open.tsv)
+            if [ -n "$num" ]; then   # an if, not '[ ] && cmd': as the loop's last command that fails under bash -e
+              gh issue close "$num" --comment "Resolved: no longer reported by the hourly run."
+            fi
+          done
+          true

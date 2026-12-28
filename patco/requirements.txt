@@ -1,0 +1,19 @@
+# Exact versions the pipeline was tested with (Python 3.9.6, December 2026).
+# Keep these pinned: a different PDF library version could read a PDF differently.
+# The hourly workflow installs these on the Python version in .github/workflows/patco-rt.yml.
+
+# Used directly
+gtfs-realtime-bindings==2.2.0
+protobuf==6.33.6
+PyMuPDF==1.26.5
+pdfplumber==0.11.8
+
+# Needed by the ones above
+cffi==2.0.0
+charset-normalizer==3.5.3
+cryptography==51.0.1
+pdfminer.six==20251107
+pillow==11.3.0
+pycparser==2.23
+pypdfium2==5.16.0
+typing_extensions==4.16.0

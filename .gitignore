@@ -1,0 +1,10 @@
+# Test outputs (tests/run_all.py writes here)
+tests/_out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store

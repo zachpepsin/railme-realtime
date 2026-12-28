@@ -1,0 +1,68 @@
+{
+  "name": "patco",
+  "prodCsvFolder": "patco_20251201_faresV2",
+  "devCsvFolder": "patco_20251201_faresV2",
+  "alerts": [
+    {
+      "header": "New Schedule",
+      "description": "A new schedule goes into effect on Monday, December 1st. RailMe has been updated to reflect the schedule changes.",
+      "url": "",
+      "startDateTime": "",
+      "endDateTime": "2025-12-01T23:59"
+    },
+    {
+      "header": "Special Schedule\nDecember 7th",
+      "description": "On December 7th, from 10:30pm to 11:58pm, PATCO is operating on a special schedule that is not reflected in RailMe.",
+      "url": "http://ridepatco.org/schedules/TW_2026-12-07.pdf",
+      "startDateTime": "",
+      "endDateTime": "2026-12-07T23:59"
+    },
+    {
+      "header": "Special Schedule\nDecember 14th - EASTBOUND",
+      "description": "On December 14th, from 9:25pm to 11:33pm, PATCO is operating on a special schedule for EASTBOUND trains that is not reflected in RailMe.",
+      "url": "https://www.ridepatco.org/schedules/TW_2026-12-14.pdf",
+      "startDateTime": "",
+      "endDateTime": "2026-12-14T23:59"
+    },
+    {
+      "header": "Special Schedule\nDecember 24th",
+      "description": "On December 24th, PATCO is operating on a special schedule that is not reflected in RailMe.",
+      "url": "https://www.ridepatco.org/schedules/2026-12-24_ChristmasEve.pdf",
+      "startDateTime": "",
+      "endDateTime": "2026-12-24T23:59"
+    },
+    {
+      "header": "Special Schedule\nDecember 25th",
+      "description": "On December 25th, PATCO is operating on a special schedule that is not reflected in RailMe.",
+      "url": "https://www.ridepatco.org/schedules/2026-12-25_ChristmasDay.pdf",
+      "startDateTime": "",
+      "endDateTime": "2026-12-25T23:59"
+    },
+    {
+      "header": "Special Schedule\nDecember 26th",
+      "description": "On December 26th, PATCO is operating on a special schedule that is not reflected in RailMe.",
+      "url": "https://www.ridepatco.org/schedules/TW_2026-12-26.pdf",
+      "startDateTime": "",
+      "endDateTime": "2026-12-26T23:59"
+    },
+    {
+      "header": "Special Schedule\nDecember 27th",
+      "description": "On December 27th, PATCO is operating on a special schedule that is not reflected in RailMe.",
+      "url": "https://www.ridepatco.org/schedules/TW_2026-12-27.pdf",
+      "startDateTime": "",
+      "endDateTime": "2026-12-27T23:59"
+    },
+    {
+      "header": "Possible Special Schedule",
+      "description": "PATCO may be operating on a special schedule. Go to RidePATCO.org for more information.",
+      "url": "https://www.ridepatco.org/schedules/schedules.asp",
+      "startDateTime": "2026-12-28T04:00",
+      "endDateTime": ""
+    }
+  ],
+  "rtServiceAlerts": "",
+  "rtTripUpdates": "",
+  "realtimeFeeds": [
+    "https://zachpepsin.com/railme-realtime/patco/realtime.pb"
+  ]
+}

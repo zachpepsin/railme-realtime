@@ -1,0 +1,150 @@
+{
+ "https://www.ridepatco.org/pdf/PATCO_Timetable_2025-12-01.pdf": {
+  "bytes": 377779,
+  "content_type": null,
+  "error": null,
+  "etag": "\"99e109c775ddc1:0\"",
+  "fetched_at": "2026-12-26T23:20:27.717062+00:00",
+  "final_url": "https://www.ridepatco.org/pdf/PATCO_Timetable_2025-12-01.pdf",
+  "hops": [],
+  "kind": "pdf",
+  "last_modified": "Mon, 24 Nov 2025 19:22:01 GMT",
+  "meta": {
+   "directions": [
+    "eastbound",
+    "westbound"
+   ],
+   "directions_source": "headsign_text",
+   "effective": [
+    "12/1/2025"
+   ],
+   "page_text_sha": [
+    "6c2ddf066e57be550cb03d17cdf8d0172717a169c5ae8525de5afad52669609a",
+    "d11fadf53b7a1bc009b1865b0c3c7a4ac1036cab6e8e49063f3f1a01d0bd01c5"
+   ],
+   "pages": 2,
+   "title": "MONDAY through FRIDAY",
+   "title_text": "(856) 772-6900      (215) 922-4600\npatco@ridepatco.org      RidePATCO.org\nFor FREEDOM Card assistance, call (877) 373-6777\nEFFECTIVE 12/1/2025\nTimetable\nMONDAY through FRIDAY\nLINDENWOLD\n15/16TH & LOCUST\nPHILADELPHIA\nASHLAND\nVOORHEES TOWNSHIP\n12/13TH & LOCUST\nPHILADELPHIA\nWOODCREST\nCHERRY HILL TOWNSHIP\n9/10TH & LOCUST\nPHILADELPHIA\nHADDONFIELD\n8TH & MARKET\nPHILADELPHIA\nWESTMONT\nHADDON TOWNSHIP\nFRANKLIN SQUARE\nPHILADELPHIA\nCOLLINGSWOOD\nCITY HALL\nCITY OF CAMDEN\nFERRY AVENUE\nCITY OF CAMDEN\nBROADWAY\nCITY OF CAMDEN\nBROADWAY\nCITY OF CAMDEN\nFERRY AVENUE\nCITY OF CAMDEN\nCITY HALL\nCITY OF CAMDEN\nCOLLINGSWOOD\nFRANKLIN SQUARE\nPHILADELPHIA\nWESTMONT\nHADDON TOWNSHIP\n8TH & MARKET\nPHILADELPHIA\nHADDONFIELD\n9/10TH & LOCUST\nPHILADELPHIA\nWOODCREST\nCHERRY HILL TOWNSHIP\n12/13TH & LOCUST\nPHILADELPHIA\nASHLAND\nVOORHEES TOWNSHIP\n15/16TH & LOCUST\nPHILADELPHIA\nLINDENWOLD\n4:30A\t\n4:32A\t\n4:33A\t\n4:36A\t\n4:38A\t\n4:40A\t\n4:42A\t\n4:46A\t\n4:48A\t\n4:52A\t\n4:54A\t\n4:56A\t\n4:57A\t\n4:58A\n5:00A\t\n5:02A\t\n5:03A\t\n5:06A\t\n5:08A\t\n5:10A\t\n5:12A\t\n5:16A\t\n5:18A\t\n5:22A\t\n5:24A\t\n5:26A\t\n5:27A\t\n5:28A\n5:15A\t\n5:17A\t\n5:18A\t\n5:21A\t\n5:23A\t\n5:25A\t\n5:27A\t\n5:31A\t\n5:33A\t\n5:37A\t\n5:39A\t\n5:41A\t\n5:42A\t\n5:43A\n5:30A\t\n5:32A\t\n5:33A\t\n5:36A\t\n5:38A\t\n5:40A\t\n5:42A\t\n5:46A\t\n5:48A\t\n5:52A\t\n5:54A\t\n5:56A\t\n5:57A\t\n5:58A\n5:45A\t\n5:47A\t\n5:48A\t\n5:51A\t\n5:53A\t\n5:55A\t\n5:57A\t\n6:01A\t\n6:03A\t\n6:07A\t\n6:09A\t\n6:11A\t\n6:12A\t\n6:13A\n6:00A\t\n6:02A\t\n6:03A\t\n6:06A\t\n6:08A\t\n6:10A\t\n6:12A\t\n6:16A\t\n6:18A\t\n6:22A\t\n6:24A\t\n6:26A\t\n6:27A\t\n6:28A\n6:10A\t\n6:12A\t\n6:13A\t\n6:16A\t\n6:18A\t\n6:20A\t\n6:22A\t\n6:26A\t\n6:28A\t\n6:"
+  },
+  "not_modified": true,
+  "sha256": "8b94db0a1498c4c4f24f8ac20936e04c064116e27226b20449e97b96710db458",
+  "status": 304,
+  "url": "https://www.ridepatco.org/pdf/PATCO_Timetable_2025-12-01.pdf"
+ },
+ "https://www.ridepatco.org/schedules/2026-12-24_ChristmasEve.pdf": {
+  "bytes": 186187,
+  "content_type": null,
+  "error": null,
+  "etag": "\"40b02a916c91dd1:0\"",
+  "fetched_at": "2026-12-26T23:20:27.717062+00:00",
+  "final_url": "https://www.ridepatco.org/schedules/2026-12-24_ChristmasEve.pdf",
+  "hops": [],
+  "kind": "pdf",
+  "last_modified": "Mon, 21 Dec 2026 16:58:56 GMT",
+  "meta": {
+   "directions": [
+    "eastbound",
+    "westbound"
+   ],
+   "directions_source": "headsign_text",
+   "effective": [],
+   "page_text_sha": [
+    "908139abef4fbb37dfc49cbde5ff916723185cae532e35bf31e190cffe9b525d"
+   ],
+   "pages": 1,
+   "title": "THURSDAY, 12/24",
+   "title_text": "THURSDAY, 12/24\nCHRISTMAS EVE\n4:30A\t 4:32A\t 4:33A\t 4:36A\t 4:38A\t 4:40A\t 4:42A\t\n4:46A\t 4:48A\t 4:52A\t 4:54A\t 4:56A\t 4:57A\t 4:58A\n5:00A\t 5:02A\t 5:03A\t 5:06A\t 5:08A\t 5:10A\t 5:12A\t\n5:16A\t 5:18A\t 5:22A\t 5:24A\t 5:26A\t 5:27A\t 5:28A\n5:15A\t 5:17A\t 5:18A\t 5:21A\t 5:23A\t 5:25A\t 5:27A\t\n5:31A\t 5:33A\t 5:37A\t 5:39A\t 5:41A\t 5:42A\t 5:43A\n5:30A\t 5:32A\t 5:33A\t 5:36A\t 5:38A\t 5:40A\t 5:42A\t\n5:46A\t 5:48A\t 5:52A\t 5:54A\t 5:56A\t 5:57A\t 5:58A\n5:45A\t 5:47A\t 5:48A\t 5:51A\t 5:53A\t 5:55A\t 5:57A\t\n6:01A\t 6:03A\t 6:07A\t 6:09A\t 6:11A\t 6:12A\t 6:13A\n6:00A\t 6:02A\t 6:03A\t 6:06A\t 6:08A\t 6:10A\t 6:12A\t\n6:16A\t 6:18A\t 6:22A\t 6:24A\t 6:26A\t 6:27A\t 6:28A\n6:10A\t 6:12A\t 6:13A\t 6:16A\t 6:18A\t 6:20A\t 6:22A\t\n6:26A\t 6:28A\t 6:32A\t 6:34A\t 6:36A\t 6:37A\t 6:38A\n6:20A\t 6:22A\t 6:23A\t 6:26A\t 6:28A\t 6:30A\t 6:32A\t\n6:36A\t 6:38A\t 6:42A\t 6:44A\t 6:46A\t 6:47A\t 6:48A\n6:30A\t 6:32A\t 6:33A\t 6:36A\t 6:38A\t 6:40A\t 6:42A\t\n6:46A\t 6:48A\t 6:52A\t 6:54A\t 6:56A\t 6:57A\t 6:58A\n6:41A\t 6:43A\t 6:44A\t 6:47A\t 6:49A\t 6:51A\t 6:53A\t\n6:57A\t 6:59A\t 7:03A\t 7:05A\t 7:07A\t 7:08A\t 7:09A\n6:50A\t 6:52A\t 6:53A\t 6:56A\t 6:58A\t 7:00A\t 7:02A\t\n7:06A\t 7:08A\t 7:12A\t 7:14A\t 7:16A\t 7:17A\t 7:18A\n6:59A\t 7:01A\t 7:02A\t 7:05A\t 7:07A\t 7:09A\t 7:11A\t\n7:15A\t 7:17A\t 7:21A\t 7:23A\t 7:25A\t 7:26A\t 7:27A\n7:08A\t 7:10A\t 7:11A\t 7:14A\t 7:16A\t 7:18A\t 7:20A\t\n7:24A\t 7:26A\t 7:30A\t 7:32A\t 7:34A\t 7:35A\t 7:36A\n7:17A\t 7:19A\t 7:20A\t 7:23A\t 7:25A\t 7:27A\t 7:29A\t\n7:33A\t 7:35A\t 7:39A\t 7:41A\t 7:43A\t 7:44A\t 7:45A\n7:26A\t 7:28A\t 7:29A\t 7:32A\t 7:34A\t 7:36A\t 7:38A\t\n7:42A\t 7:44A\t 7:48A\t 7:50A\t 7:52A\t 7:53A\t 7:54A\n7:35A\t 7:37A\t 7"
+  },
+  "not_modified": true,
+  "sha256": "a112217c4519bc7d08c51d78853b7cdb3c4e251dccc2d5cd70ab6dce44a2fcc3",
+  "status": 304,
+  "url": "https://www.ridepatco.org/schedules/2026-12-24_ChristmasEve.pdf"
+ },
+ "https://www.ridepatco.org/schedules/2026-12-25_ChristmasDay.pdf": {
+  "bytes": 372334,
+  "content_type": null,
+  "error": null,
+  "etag": "\"2c30ca916c91dd1:0\"",
+  "fetched_at": "2026-12-26T23:20:27.717062+00:00",
+  "final_url": "https://www.ridepatco.org/schedules/2026-12-25_ChristmasDay.pdf",
+  "hops": [],
+  "kind": "pdf",
+  "last_modified": "Mon, 21 Dec 2026 16:58:57 GMT",
+  "meta": {
+   "directions": [
+    "eastbound",
+    "westbound"
+   ],
+   "directions_source": "headsign_text",
+   "effective": [],
+   "page_text_sha": [
+    "be89c6df894a2e8123cbdfdd6114f4ed5ff301923db42eaf916c8622e62fa534"
+   ],
+   "pages": 1,
+   "title": "FRIDAY, 12/25",
+   "title_text": "FRIDAY, 12/25\nCHRISTMAS DAY\n4:30A\t 4:32A\t 4:33A\t 4:36A\t 4:38A\t 4:40A\t 4:42A\t\n4:46A\t 4:48A\t 4:52A\t 4:54A\t 4:56A\t 4:57A\t 4:58A\n5:00A\t 5:02A\t 5:03A\t 5:06A\t 5:08A\t 5:10A\t 5:12A\t\n5:16A\t 5:18A\t 5:22A\t 5:24A\t 5:26A\t 5:27A\t 5:28A\n5:30A\t 5:32A\t 5:33A\t 5:36A\t 5:38A\t 5:40A\t 5:42A\t\n5:46A\t 5:48A\t 5:52A\t 5:54A\t 5:56A\t 5:57A\t 5:58A\n6:00A\t 6:02A\t 6:03A\t 6:06A\t 6:08A\t 6:10A\t 6:12A\t\n6:16A\t 6:18A\t 6:22A\t 6:24A\t 6:26A\t 6:27A\t 6:28A\n6:30A\t 6:32A\t 6:33A\t 6:36A\t 6:38A\t 6:40A\t 6:42A\t\n6:46A\t 6:48A\t 6:52A\t 6:54A\t 6:56A\t 6:57A\t 6:58A\n7:00A\t 7:02A\t 7:03A\t 7:06A\t 7:08A\t 7:10A\t 7:12A\t\n7:16A\t 7:18A\t 7:22A\t 7:24A\t 7:26A\t 7:27A\t 7:28A\n7:30A\t 7:32A\t 7:33A\t 7:36A\t 7:38A\t 7:40A\t 7:42A\t\n7:46A\t 7:48A\t 7:52A\t 7:54A\t 7:56A\t 7:57A\t 7:58A\n8:00A\t 8:02A\t 8:03A\t 8:06A\t 8:08A\t 8:10A\t 8:12A\t\n8:16A\t 8:18A\t 8:22A\t 8:24A\t 8:26A\t 8:27A\t 8:28A\n8:30A\t 8:32A\t 8:33A\t 8:36A\t 8:38A\t 8:40A\t 8:42A\t\n8:46A\t 8:48A\t 8:52A\t 8:54A\t 8:56A\t 8:57A\t 8:58A\n9:00A\t 9:02A\t 9:03A\t 9:06A\t 9:08A\t 9:10A\t 9:12A\t\n9:16A\t 9:18A\t 9:22A\t 9:24A\t 9:26A\t 9:27A\t 9:28A\n9:30A\t 9:32A\t 9:33A\t 9:36A\t 9:38A\t 9:40A\t 9:42A\t\n9:46A\t 9:48A\t 9:52A\t 9:54A\t 9:56A\t 9:57A\t 9:58A\n10:00A\t 10:02A\t 10:03A\t 10:06A\t 10:08A\t 10:10A\t 10:12A\t 10:16A\t 10:18A\t 10:22A\t 10:24A\t 10:26A\t 10:27A\t 10:28A\n10:30A\t 10:32A\t 10:33A\t 10:36A\t 10:38A\t 10:40A\t 10:42A\t 10:46A\t 10:48A\t 10:52A\t 10:54A\t 10:56A\t 10:57A\t 10:58A\n11:00A\t 11:02A\t 11:03A\t 11:06A\t 11:08A\t 11:10A\t 11:12A\t 11:16A\t 11:18A\t 11:22A\t 11:24A\t 11:26A\t 11:27A\t 11:28A\n11:30A\t 11:32A\t 11:33A\t 11:36A\t 11:38A\t 11:40A\t 11:42A\t 11:46A\t 11:48A\t "
+  },
+  "not_modified": true,
+  "sha256": "3c6f9509a949f7c37e7f6eb7d6f09d156c60968b07a353ca58bfc5843573fc77",
+  "status": 304,
+  "url": "https://www.ridepatco.org/schedules/2026-12-25_ChristmasDay.pdf"
+ },
+ "https://www.ridepatco.org/schedules/TW_2026-12-26.pdf": {
+  "bytes": 313432,
+  "content_type": null,
+  "error": null,
+  "etag": "\"9f6da3cdee92dd1:0\"",
+  "fetched_at": "2026-12-26T23:20:27.717062+00:00",
+  "final_url": "https://www.ridepatco.org/schedules/TW_2026-12-26.pdf",
+  "hops": [],
+  "kind": "pdf",
+  "last_modified": "Wed, 23 Dec 2026 15:03:44 GMT",
+  "meta": {
+   "directions": [
+    "eastbound",
+    "westbound"
+   ],
+   "directions_source": "headsign_text",
+   "effective": [],
+   "page_text_sha": [
+    "ba2ff53a2ce56706069082c05f2eda3a1cb433b529ede7bae216655a952055fa"
+   ],
+   "pages": 1,
+   "title": "SATURDAY, 12/26",
+   "title_text": "Times highlighted in yellow are adjusted departure times.\nSATURDAY, 12/26 \n12:00A\t 12:02A\t 12:03A\t 12:06A\t 12:08A\t 12:10A\t 12:12A\t 12:16A\t    \u00e0\t\n   \u00e0\t\n12:24A\t    \u00e0\t\n12:27A\t 12:28A\n1:00A\t 1:02A\t 1:03A\t 1:06A\t 1:08A\t 1:10A\t 1:12A\t\n1:16A\t    \u00e0\t\n   \u00e0\t\n1:24A\t    \u00e0\t\n1:27A\t 1:28A\n2:00A\t 2:02A\t 2:03A\t 2:06A\t 2:08A\t 2:10A\t 2:12A\t\n2:16A\t    \u00e0\t\n   \u00e0\t\n2:24A\t    \u00e0\t\n2:27A\t 2:28A\n3:00A\t 3:02A\t 3:03A\t 3:06A\t 3:08A\t 3:10A\t 3:12A\t\n3:16A\t    \u00e0\t\n   \u00e0\t\n3:24A\t    \u00e0\t\n3:27A\t 3:28A\n4:00A\t 4:02A\t 4:03A\t 4:06A\t 4:08A\t 4:10A\t 4:12A\t\n4:16A\t    \u00e0\t\n4:22A\t 4:24A\t 4:26A\t 4:27A\t 4:28A\n5:00A\t 5:02A\t 5:03A\t 5:06A\t 5:08A\t 5:10A\t 5:12A\t\n5:16A\t 5:18A\t 5:22A\t 5:24A\t 5:26A\t 5:27A\t 5:28A\n5:30A\t 5:32A\t 5:33A\t 5:36A\t 5:38A\t 5:40A\t 5:42A\t\n5:46A\t 5:48A\t 5:52A\t 5:54A\t 5:56A\t 5:57A\t 5:58A\n6:00A\t 6:02A\t 6:03A\t 6:06A\t 6:08A\t 6:10A\t 6:12A\t\n6:16A\t 6:18A\t 6:22A\t 6:24A\t 6:26A\t 6:27A\t 6:28A\n6:30A\t 6:32A\t 6:33A\t 6:36A\t 6:38A\t 6:40A\t 6:42A\t\n6:46A\t 6:48A\t 6:52A\t 6:54A\t 6:56A\t 6:57A\t 6:58A\n6:50A\t 6:52A\t 6:53A\t 6:56A\t 6:58A\t 7:00A\t 7:02A\t\n7:06A\t 7:08A\t 7:12A\t 7:14A\t 7:16A\t 7:17A\t 7:18A\n7:10A\t 7:12A\t 7:13A\t 7:16A\t 7:18A\t 7:20A\t 7:22A\t\n7:26A\t 7:28A\t 7:32A\t 7:34A\t 7:36A\t 7:37A\t 7:38A\n7:30A\t 7:32A\t 7:33A\t 7:36A\t 7:38A\t 7:40A\t 7:42A\t\n7:46A\t 7:48A\t 7:52A\t 7:54A\t 7:56A\t 7:57A\t 7:58A\n7:45A\t 7:47A\t 7:48A\t 7:51A\t 7:53A\t 7:55A\t 7:57A\t\n8:01A\t 8:03A\t 8:07A\t 8:09A\t 8:11A\t 8:12A\t 8:13A\n8:00A\t 8:02A\t 8:03A\t 8:06A\t 8:08A\t 8:10A\t 8:12A\t\n8:16A\t 8:18A\t 8:22A\t 8:24A\t 8:26A\t 8:27A\t 8:28A\n8:15A\t 8:17A\t 8:18A\t 8:21A\t 8:23A\t 8:25A\t 8:27A\t\n8:31A\t 8:33A\t 8:37A\t"
+  },
+  "not_modified": true,
+  "sha256": "4982ed5e9e5ea68587e4656fc40f1cda988dd6d36ec91134e743f2ad6e6053fc",
+  "status": 304,
+  "url": "https://www.ridepatco.org/schedules/TW_2026-12-26.pdf"
+ },
+ "https://www.ridepatco.org/schedules/TW_2026-12-27.pdf": {
+  "bytes": 309615,
+  "content_type": null,
+  "error": null,
+  "etag": "\"b5a4a0cfee92dd1:0\"",
+  "fetched_at": "2026-12-26T23:20:27.717062+00:00",
+  "final_url": "https://www.ridepatco.org/schedules/TW_2026-12-27.pdf",
+  "hops": [],
+  "kind": "pdf",
+  "last_modified": "Wed, 23 Dec 2026 15:03:47 GMT",
+  "meta": {
+   "directions": [
+    "eastbound",
+    "westbound"
+   ],
+   "directions_source": "headsign_text",
+   "effective": [],
+   "page_text_sha": [
+    "f31104e3a59deb95e019dad015b75c518ca6c66990d87961cafe8d7686c252ad"
+   ],
+   "pages": 1,
+   "title": "SUNDAY, 12/27",
+   "title_text": "Times highlighted in yellow are adjusted departure times.\n12:00A\t 12:02A\t 12:03A\t 12:06A\t 12:08A\t 12:10A\t 12:12A\t 12:16A\t    \u00e0\t\n   \u00e0\t\n12:24A\t    \u00e0\t\n12:27A\t 12:28A\n1:00A\t 1:02A\t 1:03A\t 1:06A\t 1:08A\t 1:10A\t 1:12A\t\n1:16A\t    \u00e0\t\n   \u00e0\t\n1:24A\t    \u00e0\t\n1:27A\t 1:28A\n2:00A\t 2:02A\t 2:03A\t 2:06A\t 2:08A\t 2:10A\t 2:12A\t\n2:16A\t    \u00e0\t\n   \u00e0\t\n2:24A\t    \u00e0\t\n2:27A\t 2:28A\n3:00A\t 3:02A\t 3:03A\t 3:06A\t 3:08A\t 3:10A\t 3:12A\t\n3:16A\t    \u00e0\t\n   \u00e0\t\n3:24A\t    \u00e0\t\n3:27A\t 3:28A\n4:00A\t 4:02A\t 4:03A\t 4:06A\t 4:08A\t 4:10A\t 4:12A\t\n4:16A\t    \u00e0\t\n4:22A\t 4:24A\t 4:26A\t 4:27A\t 4:28A\n5:00A\t 5:02A\t 5:03A\t 5:06A\t 5:08A\t 5:10A\t 5:12A\t\n5:16A\t 5:18A\t 5:22A\t 5:24A\t 5:26A\t 5:27A\t 5:28A\n5:30A\t 5:32A\t 5:33A\t 5:36A\t 5:38A\t 5:40A\t 5:42A\t\n5:46A\t 5:48A\t 5:52A\t 5:54A\t 5:56A\t 5:57A\t 5:58A\n6:00A\t 6:02A\t 6:03A\t 6:06A\t 6:08A\t 6:10A\t 6:12A\t\n6:16A\t 6:18A\t 6:22A\t 6:24A\t 6:26A\t 6:27A\t 6:28A\n6:30A\t 6:32A\t 6:33A\t 6:36A\t 6:38A\t 6:40A\t 6:42A\t\n6:46A\t 6:48A\t 6:52A\t 6:54A\t 6:56A\t 6:57A\t 6:58A\n6:50A\t 6:52A\t 6:53A\t 6:56A\t 6:58A\t 7:00A\t 7:02A\t\n7:06A\t 7:08A\t 7:12A\t 7:14A\t 7:16A\t 7:17A\t 7:18A\n7:10A\t 7:12A\t 7:13A\t 7:16A\t 7:18A\t 7:20A\t 7:22A\t\n7:26A\t 7:28A\t 7:32A\t 7:34A\t 7:36A\t 7:37A\t 7:38A\n7:30A\t 7:32A\t 7:33A\t 7:36A\t 7:38A\t 7:40A\t 7:42A\t\n7:46A\t 7:48A\t 7:52A\t 7:54A\t 7:56A\t 7:57A\t 7:58A\n7:50A\t 7:52A\t 7:53A\t 7:56A\t 7:58A\t 8:00A\t 8:02A\t\n8:06A\t 8:08A\t 8:12A\t 8:14A\t 8:16A\t 8:17A\t 8:18A\n8:10A\t 8:12A\t 8:13A\t 8:16A\t 8:18A\t 8:20A\t 8:22A\t\n8:26A\t 8:28A\t 8:32A\t 8:34A\t 8:36A\t 8:37A\t 8:38A\n8:30A\t 8:32A\t 8:33A\t 8:36A\t 8:38A\t 8:40A\t 8:42A\t\n8:46A\t 8:48A\t 8:52A\t 8:54A\t 8:56A\t 8:"
+  },
+  "not_modified": true,
+  "sha256": "28ae3195f3d5ed5a4bca68af4793ce5433e220f32ed83dcda32131e93dec43bb",
+  "status": 304,
+  "url": "https://www.ridepatco.org/schedules/TW_2026-12-27.pdf"
+ }
+}

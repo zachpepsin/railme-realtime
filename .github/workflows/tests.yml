@@ -1,0 +1,49 @@
+# Runs every test suite (tests/run_all.py) on each push and pull request.
+# Uses the same Python version and packages as the hourly job (patco-rt.yml), so a pass here means the
+# hourly job's code works on that setup. The optional Java decode checks are skipped (no jars here).
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: '3.13'       # keep the same as patco-rt.yml
+
+      - name: Dependencies (pdftotext from poppler-utils is one of the three PDF readers)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r patco/requirements.txt
+
+      - name: Versions (to compare with a local run if a test fails only here)
+        run: |
+          .venv/bin/python --version
+          pdftotext -v 2>&1 | head -1
+          .venv/bin/pip freeze --disable-pip-version-check
+
+      - name: Run all tests
+        run: .venv/bin/python -I tests/run_all.py
+
+      - name: Test logs (when a test fails)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: test-logs
+          path: tests/_out/run_all/
+          retention-days: 7
