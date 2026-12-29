@@ -80,12 +80,49 @@ The next hourly run drops it. Remove the entry once its date has passed. To supp
    (`zachpepsin.com`) makes the site `https://zachpepsin.com/railme-realtime/`.
 3. Check that https://zachpepsin.com/railme/privacypolicy.html still loads before and right after the first deploy.
 4. Let the tests workflow pass (it runs on every push).
-5. Run "PATCO special schedules (GTFS-RT)" once by hand (Actions → Run workflow) and check the feed URL.
+5. Run "PATCO special schedules (GTFS-RT)" once by hand and check the feed URL (see "Running it by hand" below).
 6. Let it run as a trial for about a week. Then, in one commit to the RailMe data repo, add the URL to the PATCO
    entry's `realtimeFeeds` in `prod/feedData.json` and remove the hand-written PATCO special-schedule alerts.
 
 When the PATCO static schedule changes (a new `prodCsvFolder` in `feedData.json`), nothing needs to change here:
 each run reads the folder that `feedData.json` names.
+
+## Running it by hand
+
+To run the job now instead of waiting for the next hourly run (e.g. right after pushing a fix):
+
+- On GitHub: Actions → "PATCO special schedules (GTFS-RT)" → Run workflow → Run workflow (branch `main`).
+- Or with the GitHub CLI:
+
+```bash
+gh workflow run patco-rt.yml -R zachpepsin/railme-realtime
+```
+
+Then follow it. Wait a few seconds first: a new run takes a moment to show up in the list.
+
+```bash
+id=$(gh run list -R zachpepsin/railme-realtime --workflow patco-rt.yml -L 1 --json databaseId -q '.[0].databaseId')
+gh run watch "$id" -R zachpepsin/railme-realtime --exit-status
+```
+
+A green run doesn't always mean something was published:
+
+- The **deploy** job must have run. It is skipped when the run published nothing (exit code 2, e.g. the schedules
+  page couldn't be read).
+- The run summary says what happened (exit code, what was found on the page, what was published):
+
+```bash
+gh run download "$id" -R zachpepsin/railme-realtime -n patco-rt-notifications -D "/tmp/patco-run-$id" && cat "/tmp/patco-run-$id/run_summary.md"
+```
+
+- To check the live file (the `?x=` part skips a cached copy; a new deploy can take up to about 10 minutes to show):
+
+```bash
+curl -sS -o /tmp/rt.pb -w '%{http_code} %{size_download}\n' "https://zachpepsin.com/railme-realtime/patco/realtime.pb?x=$(date +%s)"
+```
+
+Don't use "Re-run jobs" on an old run; start a new run instead. A re-run uses that run's commit, not your latest
+push, and "Re-run failed jobs" would deploy that run's older file, while the feed's timestamp must never go backwards.
 
 ## Keeping the hourly job running
 
