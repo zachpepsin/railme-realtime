@@ -37,9 +37,11 @@ import os
 import re
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import types
+import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -407,6 +409,19 @@ check("13c the default opener uses the vetted handlers and no proxy",
       any(isinstance(h, F._VettedHTTPSHandler) for h in op.handlers)
       and any(isinstance(h, F._VettedHTTPHandler) for h in op.handlers)
       and not any(type(h).__name__ == "ProxyHandler" and h.proxies for h in op.handlers))
+# The https handler must work on this Python (3.12 removed check_hostname, so every live https fetch failed while
+# the tests, which use plain http, passed). do_open is stubbed, so nothing connects
+hs = next(h for h in op.handlers if isinstance(h, F._VettedHTTPSHandler))
+hs.do_open = lambda conn_class, req, **kw: (conn_class, kw)
+try:
+    conn_class, kw = hs.https_open(urllib.request.Request("https://www.example.invalid/"))
+    r6 = "ok" if conn_class is F._VettedHTTPSConnection else "wrong connection class %s" % conn_class
+except Exception as e:
+    r6 = "%s: %s" % (type(e).__name__, e)
+check("13d the https handler opens a vetted connection on this Python", r6 == "ok", r6)
+check("13e the vetted https connection checks the certificate and host name",
+      F._VettedHTTPSConnection("www.example.invalid")._context.check_hostname
+      and F._VettedHTTPSConnection("www.example.invalid")._context.verify_mode == ssl.CERT_REQUIRED)
 
 # ------------------------------------------------------------------ hourly: crash hook and cache refusal
 pj = os.path.join(OUT, "poisoned_parse.json")

@@ -253,7 +253,9 @@ class _VettedHTTPHandler(urllib.request.HTTPHandler):
 
 class _VettedHTTPSHandler(urllib.request.HTTPSHandler):
     def https_open(self, req):
-        return self.do_open(_VettedHTTPSConnection, req, context=self._context, check_hostname=self._check_hostname)
+        # The default TLS context checks the certificate and the host name. Don't pass check_hostname: Python 3.12
+        # removed it (and the handler's _check_hostname), so every https fetch failed with an AttributeError
+        return self.do_open(_VettedHTTPSConnection, req, context=self._context)
 
 
 def default_opener():
