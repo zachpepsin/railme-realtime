@@ -103,18 +103,45 @@ def ordinal(n):
 
 
 def service_base(date):
-    """GTFS service-day origin: noon minus 12 h, local time (correct across DST changes)."""
+    """The start of the GTFS service day of `date`, which GTFS times count from: noon minus 12 h. That is midnight,
+    except on the days the clocks change."""
     noon = dt.datetime(date.year, date.month, date.day, 12, 0, tzinfo=TZ)
     return int(noon.timestamp()) - 12 * 3600
 
 
-def posix(date, minutes, extra_sec=0):
-    return service_base(date) + int(minutes) * 60 + int(extra_sec)
+def posix(date, minutes, extra_sec=0, fold=0):
+    """The POSIX time of a time printed in the PDF of `date`: `minutes` after midnight (1440 and later are on the next
+    day), as a New York clock reads it. A PDF prints clock times, so on the days the clocks change they are not
+    counted from the start of the GTFS service day. A time in the hour the clocks change can be read two ways: with
+    the clock before the change (fold=0: the first 1:00-1:59 when the clocks go back) or after it (fold=1: the second
+    one). A skipped time (2:00-2:59 when the clocks go forward) is an hour later with fold=0 than with fold=1."""
+    clock = dt.datetime(date.year, date.month, date.day) + dt.timedelta(minutes=int(minutes), seconds=int(extra_sec))
+    return int(clock.replace(tzinfo=TZ, fold=fold).timestamp())
 
 
-def hhmmss(minutes, extra_sec=0):
-    s = int(minutes) * 60 + int(extra_sec)
-    return "%02d:%02d:%02d" % (s // 3600, (s % 3600) // 60, s % 60)
+def posix_range(date, minutes):
+    """(earliest, latest) POSIX time a printed time can be (see posix; they differ only in the hour the clocks
+    change). For the start and the end of a window, so that it covers every train printed in it."""
+    t = posix(date, minutes), posix(date, minutes, fold=1)
+    return min(t), max(t)
+
+
+def train_times(date, p):
+    """{station: POSIX time} of the PDF train `p` (its printed times, see posix). A train crosses a clock change at
+    most once, so its stops are read with the clock before the change up to some stop and with the clock after it
+    from there on. Of these readings, the one whose largest step between two stops is smallest is used (a step back
+    counts by its size): trains take minutes between stops, not an hour. On a tie, the earliest: the first 1:00-1:59
+    when the clocks go back, and a skipped time an hour earlier (2:40 as 1:40 standard time) when they go forward."""
+    stations = [st for st in D.ORDER[p["direction"]] if st in p["times"]]
+    before = [posix(date, p["times"][st]) for st in stations]
+    after = [posix(date, p["times"][st], fold=1) for st in stations]
+    readings = [before[:k] + after[k:] for k in range(len(stations) + 1)]
+    best = min(readings, key=lambda ts: (max([abs(b - a) for a, b in zip(ts, ts[1:])], default=0), ts))
+    return dict(zip(stations, best))
+
+
+def hhmmss(sec):
+    return "%02d:%02d:%02d" % (sec // 3600, (sec % 3600) // 60, sec % 60)
 
 
 # ------------------------------------------------------------------------------------------ schedules.asp
@@ -994,7 +1021,7 @@ def build_alert(feed, dec, args, now_ts, reflected=None, record=True):
         impact = merge_windows([w for ws in win.values() for w in ws])
         end_min = max(b for _, b in impact)
         whole = False
-    comm_end = posix(date, end_min)
+    comm_end = posix_range(date, end_min)[1]
     if comm_end < now_ts:
         return None, "expired (communication end %s)" % dt.datetime.fromtimestamp(comm_end, TZ).isoformat()
     eid, k, taken = "PATCO_%s_ALERT_%s" % (ymd, slug), 2, {x.id for x in feed.entity}
@@ -1004,10 +1031,10 @@ def build_alert(feed, dec, args, now_ts, reflected=None, record=True):
     a = e.alert
     comm = a.communication_period.add()
     if args.lead_hours is not None:
-        comm.start = service_base(date) - int(args.lead_hours * 3600)
+        comm.start = posix(date, 0) - int(args.lead_hours * 3600)
     comm.end = comm_end
     for s_, e_ in impact:
-        a.impact_period.add(start=posix(date, s_), end=posix(date, e_))
+        a.impact_period.add(start=posix_range(date, s_)[0], end=posix_range(date, e_)[1])
     # deprecated active_period: RailMe <= 4.0.x (bindings 0.0.8) only reads this field, as display time
     ap = a.active_period.add()
     if comm.HasField("start"):
@@ -1089,7 +1116,7 @@ def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
                   + [0])
 
     def expired(last):
-        return posix(date, (day_end if args.expire == "date" else last) + TU_GRACE_MIN) < now_ts
+        return posix_range(date, (day_end if args.expire == "date" else last) + TU_GRACE_MIN)[1] < now_ts
 
     def removed_entity(s, why):
         if expired(s["last"]):
@@ -1164,18 +1191,17 @@ def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
             td.trip_id = info["trip_id"]
             td.route_id = args.route_id
             td.direction_id = DIR_ID[p["direction"]]
-            td.start_date = ymd
-            td.start_time = hhmmss(p["first"])
             td.schedule_relationship = rt.TripDescriptor.NEW
             tu.trip_properties.trip_headsign = headsign[p["direction"]]
             if shape.get(p["direction"]):
                 tu.trip_properties.shape_id = shape[p["direction"]]
             if wheelchair is not None:
                 tu.vehicle.wheelchair_accessible = wheelchair
+            times = train_times(date, p)
             for seq, station in enumerate(D.ORDER[p["direction"]], start=1):
                 if station not in p["times"]:
                     continue  # skipped (arrow) or absent column: the NEW trip does not visit it
-                t = posix(date, p["times"][station])
+                t = times[station]
                 # The PDF gives the schedule, not a prediction: every stop is NO_DATA, with its scheduled times only
                 # (time and delay are forbidden then; NO_DATA must be on every stop, since each has its own update)
                 stu = tu.stop_time_update.add(stop_sequence=seq, stop_id=g.stop_of_station[station],
@@ -1183,6 +1209,12 @@ def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
                 stu.arrival.scheduled_time = t
                 stu.departure.scheduled_time = t
                 stats["stop_time_updates"] += 1
+            # A train that leaves before the date's GTFS service day begins (before 1:00 on the Sunday the clocks go
+            # back) is on the day before, after 24:00, since GTFS times can't be negative (and RailMe would not show it)
+            first = tu.stop_time_update[0].departure.scheduled_time
+            start = date if first >= service_base(date) else date - dt.timedelta(days=1)
+            td.start_date = start.strftime("%Y%m%d")
+            td.start_time = hhmmss(first - service_base(start))
             stats["new"] += 1
         else:  # SCHEDULED retime with absolute times for every stop of the static trip
             s, p = info["static"], info["pdf"]
@@ -1191,12 +1223,13 @@ def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
             td.direction_id = int(s["direction_id"])
             td.start_date = ymd
             td.schedule_relationship = rt.TripDescriptor.SCHEDULED
+            times = train_times(date, p)
             for stop in s["stops"]:
                 stu = tu.stop_time_update.add(stop_sequence=stop["seq"], stop_id=stop["stop_id"])
                 if stop["station"] not in p["times"]:
                     stu.schedule_relationship = rt.TripUpdate.StopTimeUpdate.SKIPPED
                 else:
-                    t = posix(date, p["times"][stop["station"]])
+                    t = times[stop["station"]]
                     stu.arrival.time = t
                     stu.departure.time = t + dwell.get(stop["station"], 0)  # mirror baseline dep-arr so delay=0 where unchanged
                 stats["stop_time_updates"] += 1

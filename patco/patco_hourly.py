@@ -369,10 +369,17 @@ def alert_dates(e):
     return m.group(1) if m else None
 
 
+def tu_date(e):
+    """The date (YYYYMMDD) of the special a trip update comes from, named in its entity id (see rejected_dates). Not
+    its start_date: a train printed before 1:00 on the Sunday the clocks go back is on Saturday's service day."""
+    m = _TU_DATE_RX.match(e.id)
+    return m.group(1) if m else None
+
+
 def wording_check(alert_feed, tu_feed):
     """The per-alert wording rule: an alert may leave out NOT_REFLECTED (the REFLECTED_END ending) only if trip updates
     of its date are in the same file; every alert has exactly one of the two endings."""
-    tu_dates = {e.trip_update.trip.start_date for e in tu_feed.entity if e.HasField("trip_update")}
+    tu_dates = {tu_date(e) for e in tu_feed.entity if e.HasField("trip_update")}
     probs, per = [], []
     for e in alert_feed.entity:
         if not e.HasField("alert"):

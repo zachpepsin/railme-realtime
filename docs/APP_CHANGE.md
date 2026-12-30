@@ -12,7 +12,8 @@ alerts, and they ignore its removed and added trains.
 ## What 4.1 must ship
 
 The PATCO feed describes a special schedule as `DELETED` RailMe trips plus `NEW` trips (start_date = the service
-date). The alert of such a date says only "On December 26th, PATCO is operating on a special schedule." (dates
+date, except a train printed before 1:00 on the Sunday the clocks go back: GTFS times can't be negative, so it is on
+Saturday's service day, after 24:00). The alert of such a date says only "On December 26th, PATCO is operating on a special schedule." (dates
 without trip updates add "that is not reflected in RailMe"). The alerts make no claim about what RailMe shows, so
 they are true on 4.0.x and when 4.1 skips the trip updates (owner decision 2026-12-27). Today both cases are TODOs in
 `ScheduleViewModel.kt`:
