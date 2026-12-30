@@ -17,7 +17,7 @@ usage:
   python -I patco_hourly.py --state-dir DIR --out-dir DIR --gtfs RAILME_GTFS_DIR --prod-csv-folder NAME
         (--live | --offline --page SAVED_SCHEDULES_ASP [--files-map URL2PATH.json] [--files-dir DIR]
                                                      [--files-cache FETCH_CACHE_DIR] [--fetched-at ISO])
-        [--now ISO] [--feed-data-folder NAME] [--page-url URL] [--horizon-days 7] [--tu-horizon-days 1]
+        [--now ISO] [--feed-data-folder NAME] [--page-url URL] [--horizon-days 7] [--tu-horizon-days 7]
         [--prev-feed PUBLISHED_realtime.pb] [--suppress-file URLS.json]
   python -I patco_hourly.py --parse-child PDF OUT_JSON --today YYYY-MM-DD      (internal)
 
@@ -35,7 +35,8 @@ usage:
               published last run for today .. today+N that the page no longer lists in its special section is
               carried (still published, with an issue; details in docs/DISCOVERY.md). N >= 0 (a negative value is
               refused; 0 is used as given, never replaced by the default 7).
-  --tu-horizon-days  trip updates for service dates today-1 .. today+N (builder); later dates get alerts only
+  --tu-horizon-days  trip updates for service dates today-1 .. today+N (builder; default 7, like the
+              default --horizon-days); later dates get alerts only
   --suppress-file  owner override, optional: a JSON list of URLs (e.g. ["https://www.ridepatco.org/schedules/
               TW_2026-12-27.pdf"]), compared with patco_discover.norm_url (the http/https, www. and %-encoding forms of
               a URL match). A suppressed URL is treated as not listed anywhere: never fetched, never carried, never
@@ -1114,7 +1115,7 @@ def main():
     ap.add_argument("--fetched-at", help="offline: fetch time of the saved page (default --now)")
     ap.add_argument("--now", help="America/New_York time of the run, e.g. 2026-12-26T18:19:41 (default: now)")
     ap.add_argument("--horizon-days", type=_nonneg_int, default=7)   # >= 0
-    ap.add_argument("--tu-horizon-days", type=int, default=1)
+    ap.add_argument("--tu-horizon-days", type=int, default=7)
     ap.add_argument("--prev-feed")
     ap.add_argument("--suppress-file", help="owner suppress list, a JSON list of URLs (optional)")
     ap.add_argument("--test-fail-trip-updates", action="append", default=[], help=argparse.SUPPRESS)

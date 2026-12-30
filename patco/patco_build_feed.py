@@ -6,7 +6,7 @@ parsing run before it. The hourly job calls it like this:
 
   python -I patco_build_feed.py --discovery-result discover_result.json --parsed-map URL2PARSE.json \
       --gtfs RAILME_GTFS_DIR --static-version PROD_CSV_FOLDER --feed-data-folder FEEDDATA_FOLDER \
-      --policy owner --reflected-text --plain-alerts --now 2026-12-24T12:00 --horizon-days 7 --tu-horizon-days 1 \
+      --policy owner --reflected-text --plain-alerts --now 2026-12-24T12:00 --horizon-days 7 --tu-horizon-days 7 \
       --out-dir OUT --state OUT/builder_state.json [--withhold-trip-updates YYYY-MM-DD ...] [--alerts-only]
 
 Inputs:
@@ -1415,9 +1415,9 @@ def main():
                          "are not used). The hourly job uses owner")
     ap.add_argument("--now", help="local America/New_York time, e.g. 2026-12-24T12:00 (default: now)")
     ap.add_argument("--horizon-days", type=int, default=7, help="alerts: service dates today-1 .. today+N")
-    ap.add_argument("--tu-horizon-days", type=int, default=1,
-                    help="TripUpdates: service dates today-1 .. today+N (keeps the file small: RailMe fetches it "
-                         "every 15 s)")
+    ap.add_argument("--tu-horizon-days", type=int, default=7,
+                    help="TripUpdates: service dates today-1 .. today+N (default 7, like the default "
+                         "--horizon-days, so every alerted date's trains are in the file)")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--state")
     ap.add_argument("--tol", type=int, default=1)

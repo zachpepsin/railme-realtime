@@ -13,7 +13,7 @@ No LLMs: the same inputs always give the same file, byte for byte.
   the special part of its day ends.
   - When the date's train changes are in the file: "On December 26th, PATCO is operating on a special schedule."
   - When they couldn't be made (see below): "...on a special schedule that is not reflected in RailMe."
-- **Trip updates** for yesterday's, today's and tomorrow's service dates (later dates get the alert only):
+- **Trip updates** for the same dates as the alerts, from yesterday to 7 days ahead:
   - `DELETED` for each RailMe train that the special schedule removes (by RailMe `trip_id` and `start_date`).
   - `NEW` for each train that the special schedule adds, with every stop's scheduled times, its headsign
     (`trip_properties.trip_headsign`) and its wheelchair accessibility (`vehicle.wheelchair_accessible`, copied from

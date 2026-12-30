@@ -257,11 +257,12 @@ Only an exact match counts (publish tolerance 0).
 
 ## TripUpdates
 
-These are unchanged.
+These are unchanged, except the horizon.
 - Each deleted RailMe train is published as DELETED with its RailMe trip_id.
 - Each added row is published as NEW with every printed stop time, as scheduled times on NO_DATA stops.
 - TripUpdates stay in the feed until 60 minutes after the last arrival of the service day.
-- Horizons: alerts are published from yesterday to 7 days ahead, TripUpdates from yesterday to tomorrow.
+- Horizons: alerts and TripUpdates are both published from yesterday to 7 days ahead. **(2026-12-30)** TripUpdates
+  used to stop at tomorrow, so specials further out got only the "not reflected in RailMe" alert.
 
 ## Alerts
 
