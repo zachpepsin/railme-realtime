@@ -1052,8 +1052,8 @@ def dwell_by_station(trips):
 def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
     """Add the TripUpdates of one decision to feed; returns the counts (also stored in dec["trip_updates"]).
     A removed RailMe trip -> DELETED with its RailMe trip_id (CANCELED with --removed-as canceled); an added PDF row ->
-    NEW with every printed stop; a retimed trip -> removed + NEW, or SCHEDULED with --retimed-as scheduled (not under
-    the owner rule). used_ids holds the NEW trip_ids already taken in this run."""
+    NEW with every printed stop (NO_DATA, scheduled times only); a retimed trip -> removed + NEW, or SCHEDULED with
+    --retimed-as scheduled (not under the owner rule). used_ids holds the NEW trip_ids already taken in this run."""
     date = dec["service_date"]
     ymd = date.strftime("%Y%m%d")
     recs = dec["_recs"]
@@ -1069,6 +1069,14 @@ def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
         for t in g.trips.values():
             d = "westbound" if t.get("direction_id") == "0" else "eastbound"
             shape.setdefault(d, t.get("shape_id"))
+    # A NEW trip has no trips.txt row, so its wheelchair accessibility goes in the TripUpdate's VehicleDescriptor. It
+    # is copied from RailMe's GTFS when every trip there has the same value (static 1/2 -> WHEELCHAIR_ACCESSIBLE /
+    # WHEELCHAIR_INACCESSIBLE; the realtime enum is numbered differently), and left unset otherwise
+    static_wheelchair = {t.get("wheelchair_accessible") for t in g.trips.values()}
+    wheelchair = None
+    if len(static_wheelchair) == 1:
+        wheelchair = {"1": rt.VehicleDescriptor.WHEELCHAIR_ACCESSIBLE,
+                      "2": rt.VehicleDescriptor.WHEELCHAIR_INACCESSIBLE}.get(static_wheelchair.pop())
     stats = {"deleted": 0, "canceled": 0, "new": 0, "scheduled": 0, "expired": 0, "stop_time_updates": 0}
     rel_removed = rt.TripDescriptor.CANCELED if args.removed_as == "canceled" else rt.TripDescriptor.DELETED
     ents = []
@@ -1162,14 +1170,17 @@ def build_trip_updates(feed, dec, g, args, now_ts, used_ids):
             tu.trip_properties.trip_headsign = headsign[p["direction"]]
             if shape.get(p["direction"]):
                 tu.trip_properties.shape_id = shape[p["direction"]]
+            if wheelchair is not None:
+                tu.vehicle.wheelchair_accessible = wheelchair
             for seq, station in enumerate(D.ORDER[p["direction"]], start=1):
                 if station not in p["times"]:
                     continue  # skipped (arrow) or absent column: the NEW trip does not visit it
                 t = posix(date, p["times"][station])
-                stu = tu.stop_time_update.add(stop_sequence=seq, stop_id=g.stop_of_station[station])
-                stu.arrival.time = t
+                # The PDF gives the schedule, not a prediction: every stop is NO_DATA, with its scheduled times only
+                # (time and delay are forbidden then; NO_DATA must be on every stop, since each has its own update)
+                stu = tu.stop_time_update.add(stop_sequence=seq, stop_id=g.stop_of_station[station],
+                                              schedule_relationship=rt.TripUpdate.StopTimeUpdate.NO_DATA)
                 stu.arrival.scheduled_time = t
-                stu.departure.time = t
                 stu.departure.scheduled_time = t
                 stats["stop_time_updates"] += 1
             stats["new"] += 1

@@ -18,10 +18,11 @@ Checks (each failure is an error):
     known route; impact_period end after start, and inside a communication_period when there is one;
   * every trip update: a start_date of 8 characters (YYYYMMDD);
   * DELETED / CANCELED: the trip exists in the GTFS and its service runs on start_date; no stop_time_updates;
-  * NEW: trip_id not used in the GTFS, known route, stop_sequence strictly increasing, known stops, arrival and
-    departure times present, scheduled_time == time, start_time == first departure, times not decreasing and inside
-    the service day (up to +30 h). A trip listed in --printed-as-given (the builder's printed_as_given.json: PDF rows
-    whose printed times go backwards) gets a note instead of a "times decrease" error;
+  * NEW: trip_id not used in the GTFS, known route, stop_sequence strictly increasing, known stops, every stop NO_DATA
+    with arrival and departure scheduled_time present and no time, delay or uncertainty (the PDF has no predictions),
+    start_time == first departure, times not decreasing and inside the service day (up to +30 h). A trip listed in
+    --printed-as-given (the builder's printed_as_given.json: PDF rows whose printed times go backwards) gets a note
+    instead of a "times decrease" error;
   * SCHEDULED: the trip exists in the GTFS. Any other schedule_relationship is an error.
 Round trip (--parsed): static trips on the date - DELETED/CANCELED + NEW (+ SCHEDULED retimes) must equal the PDF
 timetable exactly. With --now, trips whose last time + --grace-min is before --now are not compared, because the
@@ -167,13 +168,15 @@ def main():
             for s in tu.stop_time_update:
                 if s.stop_id not in g.stops:
                     err("tu %s: unknown stop %s" % (e.id, s.stop_id))
-                if not (s.HasField("arrival") and s.HasField("departure") and s.arrival.HasField("time")
-                        and s.departure.HasField("time")):
-                    err("tu %s: NEW stop without arrival/departure time" % e.id)
+                if s.schedule_relationship != rt.TripUpdate.StopTimeUpdate.NO_DATA:
+                    err("tu %s: NEW stop not NO_DATA" % e.id)
+                if not (s.HasField("arrival") and s.HasField("departure") and s.arrival.HasField("scheduled_time")
+                        and s.departure.HasField("scheduled_time")):
+                    err("tu %s: NEW stop without arrival/departure scheduled_time" % e.id)
                     continue
-                if s.arrival.HasField("scheduled_time") and s.arrival.scheduled_time != s.arrival.time:
-                    err("tu %s: scheduled_time != time" % e.id)
-                for v in (s.arrival.time, s.departure.time):
+                if any(ev.HasField(f) for ev in (s.arrival, s.departure) for f in ("time", "delay", "uncertainty")):
+                    err("tu %s: NO_DATA stop with a prediction (time, delay or uncertainty)" % e.id)
+                for v in (s.arrival.scheduled_time, s.departure.scheduled_time):
                     if last is not None and v < last:
                         if td.trip_id in pag:
                             if ("pag", e.id) not in notes_seen:
@@ -185,9 +188,9 @@ def main():
                     last = v
                     if not (base <= v <= base + 30 * 3600):
                         err("tu %s: time %d outside service day" % (e.id, v))
-                times[g.station_of[s.stop_id]] = (s.arrival.time - base) // 60
+                times[g.station_of[s.stop_id]] = (s.arrival.scheduled_time - base) // 60
             if tu.stop_time_update:
-                first = tu.stop_time_update[0].departure.time - base
+                first = tu.stop_time_update[0].departure.scheduled_time - base
                 if td.start_time and D.hms_to_sec(td.start_time) != first:
                     err("tu %s: start_time %s != first departure" % (e.id, td.start_time))
             dirn = "westbound" if td.direction_id == 0 else "eastbound"

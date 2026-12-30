@@ -15,8 +15,10 @@ No LLMs: the same inputs always give the same file, byte for byte.
   - When they couldn't be made (see below): "...on a special schedule that is not reflected in RailMe."
 - **Trip updates** for yesterday's, today's and tomorrow's service dates (later dates get the alert only):
   - `DELETED` for each RailMe train that the special schedule removes (by RailMe `trip_id` and `start_date`).
-  - `NEW` for each train that the special schedule adds, with every stop's times and its headsign
-    (`trip_properties.trip_headsign`). Their trip IDs look like `PATCO_SPECIAL_20261226_W_0745`.
+  - `NEW` for each train that the special schedule adds, with every stop's scheduled times, its headsign
+    (`trip_properties.trip_headsign`) and its wheelchair accessibility (`vehicle.wheelchair_accessible`, copied from
+    RailMe's static trips when they all agree). Every stop is `NO_DATA`, since the PDF gives the schedule but no
+    predictions. Their trip IDs look like `PATCO_SPECIAL_20261226_W_0745`.
 - `header.feed_version` is the RailMe static folder the trip updates were made from, e.g. `patco_20251201_faresV2`.
   RailMe 4.1 ignores the trip updates (but still shows the alerts) when a different folder is installed.
 - `header.timestamp` is the time of the last hourly run that published, whether or not the content changed (a
@@ -25,8 +27,8 @@ No LLMs: the same inputs always give the same file, byte for byte.
   that. A run that publishes nothing (exit 2) leaves the live file, and its timestamp, as they are.
 
 What RailMe shows:
-- **4.1 and later:** removed trains are hidden, added trains are shown with an "ADDED" label (they can't be opened
-  in trip details yet), and the alerts are in the alerts dialog.
+- **4.1 and later:** removed trains are hidden, added trains are shown with an "ADDED" label and open in trip
+  details with their scheduled stop times, and the alerts are in the alerts dialog.
 - **4.0.x:** only the alerts. It ignores the trip updates.
 
 ## How one hourly run works

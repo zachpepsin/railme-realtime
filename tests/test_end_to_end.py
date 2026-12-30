@@ -241,6 +241,15 @@ def file_invariants(tag, r):
           and len(ids) == len(set(ids)), (m.header, kinds[:5], len(ids) - len(set(ids))))
     check(tag + ": validator 0 errors on realtime.pb, combined checks clean",
           (v.get("validator") or {}).get("errors") == 0 and v.get("checks") == [], (v.get("validator"), v.get("checks")))
+    new = [e.trip_update for e in m.entity
+           if e.HasField("trip_update") and e.trip_update.trip.schedule_relationship == rt.TripDescriptor.NEW]
+    stus = [s for tu in new for s in tu.stop_time_update]
+    check(tag + ": NEW stops are NO_DATA with scheduled times only, NEW trips wheelchair accessible (all GTFS trips are)",
+          all(s.schedule_relationship == rt.TripUpdate.StopTimeUpdate.NO_DATA
+              and s.arrival.HasField("scheduled_time") and s.departure.HasField("scheduled_time")
+              and not s.arrival.HasField("time") and not s.departure.HasField("time") for s in stus)
+          and all(tu.vehicle.wheelchair_accessible == rt.VehicleDescriptor.WHEELCHAIR_ACCESSIBLE for tu in new),
+          (len(new), len(stus)))
     check(tag + ": per-alert wording rule (reflected only with that date's trip updates in the file)", ok_w, (w, tud))
     check(tag + ": the site dir holds only patco/realtime.pb (no alerts.pb / 4.0.x file)", site == ["realtime.pb"], site)
     if JAVA_CP is None:
