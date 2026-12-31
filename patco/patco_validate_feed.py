@@ -17,7 +17,7 @@ Checks (each failure is an error):
   * alerts: header, description and url present; at least one informed_entity; direction_id only with route_id;
     known route; impact_period end after start, and inside a communication_period when there is one;
   * every trip update: a start_date of 8 characters (YYYYMMDD), the date its entity id names (PATCO_YYYYMMDD_...,
-    PATCO_SPECIAL_YYYYMMDD_...: the special's date), except for a NEW train that leaves before that date's service day
+    PATCO_SPECIAL_YYYYMMDD_...: the special's date), except for a NEW train with a stop before that date's service day
     begins (before 1:00 on the Sunday the clocks go back), which is on the day before;
   * DELETED / CANCELED: the trip exists in the GTFS and its service runs on start_date; no stop_time_updates;
   * NEW: trip_id not used in the GTFS, known route, stop_sequence strictly increasing, known stops, every stop NO_DATA
@@ -27,11 +27,13 @@ Checks (each failure is an error):
     instead of a "times decrease" error;
   * SCHEDULED: the trip exists in the GTFS. Any other schedule_relationship is an error.
 Round trip (--parsed): static trips on the date - DELETED/CANCELED + NEW (+ SCHEDULED retimes) must equal the PDF
-timetable exactly. With --now, trips whose last time + --grace-min is before --now are not compared, because the
-builder drops finished trips. The round-trip result (OK or MISMATCH) is printed as a note; it is not an error.
+timetable exactly. With --now, trips whose latest time (any stop, at its latest reading) + --grace-min is before --now
+are not compared, because the builder drops finished trips. The round-trip result (OK or MISMATCH) is printed as a
+note; it is not an error.
 Trip updates are compared under the date their entity id names, with times as the PDF prints them (New York clock).
 A time printed in the hour the clocks skip (2:00-2:59 when they go forward) has no clock reading of its own, so a
-train printed with one is reported missing and, read an hour earlier, extra.
+train printed with one is reported missing and, read an hour earlier or later (as the builder's train_times reads
+it), extra.
 Round trip (--expected FILE): the same, against an explicit expected timetable instead of a parse, e.g. for the
 builder's --scope highlight with a pdf_base_mismatch (static outside the bands + PDF inside). FILE: {"service_date",
 "label", "trips": [{direction, times: {station: "HH:MM"}}]}; "trips": null means "no TripUpdates expected for this
@@ -60,7 +62,8 @@ def base_of(ymd):
 
 def latest_posix(date, minutes):
     """The latest POSIX time `minutes` after midnight of `date` can be on a New York clock (a time as the PDF prints
-    it; its two readings differ only in the hour the clocks change), as the builder's expired() reads it."""
+    it; its two readings differ only in the hour the clocks change). The builder's expired() keeps a trip at least
+    until the latest of these over its stops + its grace."""
     clock = dt.datetime(date.year, date.month, date.day) + dt.timedelta(minutes=minutes)
     return max(int(clock.replace(tzinfo=TZ, fold=f).timestamp()) for f in (0, 1))
 
@@ -167,8 +170,8 @@ def main():
         m = re.match(r"PATCO_(?:SPECIAL_)?(\d{8})_", e.id)
         ymd = m.group(1) if m else td.start_date   # the special's date
         pbase, pdate = base_of(ymd)
-        leaves = tu.stop_time_update[0].departure.scheduled_time if tu.stop_time_update else None
-        if td.start_date != ymd and not (rel == rt.TripDescriptor.NEW and leaves is not None and leaves < pbase
+        earliest = min((s.departure.scheduled_time for s in tu.stop_time_update), default=None)
+        if td.start_date != ymd and not (rel == rt.TripDescriptor.NEW and earliest is not None and earliest < pbase
                                          and date == pdate - dt.timedelta(days=1)):
             err("tu %s: start_date %s, but the entity id names %s" % (e.id, td.start_date, ymd))
         bucket = per_date.setdefault(ymd, {"removed": set(), "new": [], "scheduled": {}})
@@ -276,7 +279,7 @@ def main():
         have = list(eff)
         n_fin = 0
         if now_ts is not None:
-            live = lambda t: latest_posix(date, max(v for _, v in t[1]) + a.grace_min) >= now_ts  # noqa: E731
+            live = lambda t: max(latest_posix(date, v) for _, v in t[1]) + 60 * a.grace_min >= now_ts  # noqa: E731
             n_fin = sum(1 for t in want if not live(t))
             want, have = [t for t in want if live(t)], [t for t in have if live(t)]
         want, have = sorted(want), sorted(have)
